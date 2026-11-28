@@ -74,4 +74,35 @@ theorem opan_max_prime_bound {m sig p : Nat}
       _ = 2 * m * p := Nat.mul_comm p (2 * m)
   omega
 
+/-- Theorem 4 (Tail Abundance Formula):
+    For deficient prefix m (sig < 2*m) and prime p > C, if sig*(p + 1) > 2*m*p,
+    then the abundance A = sig*(p + 1) - 2*m*p equals sig - (2*m - sig)*p,
+    and A <= sig - C*(2*m - sig). -/
+theorem tail_abundance_formula {m sig p C : Nat}
+    (hdef : sig < 2 * m) (hab : sig * (p + 1) > 2 * m * p) (hpC : p > C) :
+    sig * (p + 1) - 2 * m * p = sig - (2 * m - sig) * p ∧
+    sig * (p + 1) - 2 * m * p ≤ sig - C * (2 * m - sig) := by
+  have h1 : sig * (p + 1) = sig * p + sig := Nat.mul_succ sig p
+  have h2 : (2 * m - sig) * p + sig * p = 2 * m * p := by
+    calc (2 * m - sig) * p + sig * p
+        = ((2 * m - sig) + sig) * p := (Nat.add_mul _ _ _).symm
+      _ = (2 * m) * p := by rw [Nat.sub_add_cancel (Nat.le_of_lt hdef)]
+  have hmono : C * (2 * m - sig) ≤ (2 * m - sig) * p := by
+    rw [Nat.mul_comm C]
+    exact Nat.mul_le_mul_left (2 * m - sig) (Nat.le_of_lt hpC)
+  rw [h1, ← h2]
+  exact ⟨by omega, by omega⟩
+
+/-- Theorem 5 (Prefix Divisor Lifting):
+    If m >= 1, p >= 2, and d | m, then d is a proper divisor of m * p. -/
+theorem divisor_of_prefix_is_proper {m p d : Nat}
+    (hm : m ≥ 1) (hp : p ≥ 2) (hdm : d ∣ m) :
+    d ∣ m * p ∧ d < m * p := by
+  refine ⟨Nat.dvd_mul_of_dvd_left hdm p, ?_⟩
+  have hd_le_m : d ≤ m := Nat.le_of_dvd hm hdm
+  have hm_lt_mp : m < m * p := by
+    calc m = m * 1 := (Nat.mul_one m).symm
+      _ < m * p := Nat.mul_lt_mul_of_pos_left (by omega : 1 < p) hm
+  omega
+
 end OddWeirdBound

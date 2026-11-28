@@ -98,7 +98,7 @@ theorem tail_abundance_formula {m sig p C : Nat}
 theorem divisor_of_prefix_is_proper {m p d : Nat}
     (hm : m ≥ 1) (hp : p ≥ 2) (hdm : d ∣ m) :
     d ∣ m * p ∧ d < m * p := by
-  refine ⟨Nat.dvd_mul_of_dvd_left hdm p, ?_⟩
+  refine ⟨Nat.dvd_trans hdm (Nat.dvd_mul_right m p), ?_⟩
   have hd_le_m : d ≤ m := Nat.le_of_dvd hm hdm
   have hm_lt_mp : m < m * p := by
     calc m = m * 1 := (Nat.mul_one m).symm

@@ -34,13 +34,14 @@ theorem semiperfect_mul {m c : Nat} (hc : c ≥ 1) (hm : IsSemiperfect m) :
   rcases hm with ⟨ds, hnd, hdiv, hsum⟩
   refine ⟨ds.map (fun d => c * d), ?_, ?_, ?_⟩
   · -- Nodup (List.Pairwise (· ≠ ·)) preserved by injective multiplication by c >= 1
+    clear hdiv hsum
     induction ds with
     | nil => exact List.Pairwise.nil
     | cons d ds ih =>
       cases hnd with
       | cons hni hnd' =>
         simp only [List.map_cons]
-        refine List.Pairwise.cons ?_ (ih hnd' (fun x hx => hdiv x (List.Mem.tail d hx)))
+        refine List.Pairwise.cons ?_ (ih hnd')
         intro y hy heq
         rw [List.mem_map] at hy
         rcases hy with ⟨x, hx, rfl⟩

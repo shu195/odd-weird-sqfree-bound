@@ -33,18 +33,18 @@ theorem semiperfect_mul {m c : Nat} (hc : c ≥ 1) (hm : IsSemiperfect m) :
     IsSemiperfect (c * m) := by
   rcases hm with ⟨ds, hnd, hdiv, hsum⟩
   refine ⟨ds.map (fun d => c * d), ?_, ?_, ?_⟩
-  · -- Nodup preserved by injective multiplication by c >= 1
+  · -- Nodup (List.Pairwise (· ≠ ·)) preserved by injective multiplication by c >= 1
     induction ds with
-    | nil => exact List.Nodup.nil
+    | nil => exact List.Pairwise.nil
     | cons d ds ih =>
       cases hnd with
       | cons hni hnd' =>
         simp only [List.map_cons]
-        refine List.Nodup.cons ?_ (ih hnd' (fun x hx => hdiv x (List.Mem.tail d hx)))
-        intro hmem
-        rw [List.mem_map] at hmem
-        rcases hmem with ⟨x, hx, heq⟩
-        have hdx : d = x := Nat.eq_of_mul_eq_mul_left (by omega : 0 < c) heq.symm
+        refine List.Pairwise.cons ?_ (ih hnd' (fun x hx => hdiv x (List.Mem.tail d hx)))
+        intro y hy heq
+        rw [List.mem_map] at hy
+        rcases hy with ⟨x, hx, rfl⟩
+        have hdx : d = x := Nat.eq_of_mul_eq_mul_left (by omega : 0 < c) heq
         exact hni x hx hdx
   · intro x hx
     rw [List.mem_map] at hx
